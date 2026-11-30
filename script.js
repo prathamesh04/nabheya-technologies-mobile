@@ -68,8 +68,10 @@
 
   /* ---------------- Fallback (no GSAP / reduced motion) ---------------- */
   if (!animate) {
+    var mobileAnimated = "IntersectionObserver" in window && !reduceMotion;
     var fallbackItems = document.querySelectorAll(".reveal");
-    if ("IntersectionObserver" in window && !reduceMotion) {
+    if (mobileAnimated) {
+      document.documentElement.classList.add("js-mobile-anim");
       var io = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
@@ -85,10 +87,54 @@
     } else {
       fallbackItems.forEach(function (item) { item.classList.add("is-visible"); });
     }
+
     var firstFrame = document.querySelector('.showcase-frame[data-frame="0"]');
     var firstStep = document.querySelector('.showcase-step[data-step="0"]');
     if (firstFrame) firstFrame.classList.add("is-active");
     if (firstStep) firstStep.classList.add("is-active");
+
+    if (mobileAnimated) {
+      var steps = document.querySelectorAll(".showcase-step");
+      var frames = document.querySelectorAll(".showcase-frame");
+      if (steps.length && frames.length) {
+        var stepObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var index = parseInt(entry.target.getAttribute("data-step"), 10) || 0;
+              frames.forEach(function (frame, i) { frame.classList.toggle("is-active", i === index); });
+              steps.forEach(function (step, i) { step.classList.toggle("is-active", i === index); });
+            });
+          },
+          { threshold: 0.5 }
+        );
+        steps.forEach(function (step) { stepObserver.observe(step); });
+      }
+
+      document.querySelectorAll("[data-count]").forEach(function (el) {
+        var target = parseFloat(el.getAttribute("data-count"));
+        var suffix = el.getAttribute("data-suffix") || "";
+        if (isNaN(target)) return;
+        var started = false;
+        var countObserver = new IntersectionObserver(
+          function (entries) {
+            if (!entries[0].isIntersecting || started) return;
+            started = true;
+            var start = performance.now();
+            function tick(now) {
+              var p = Math.min(1, (now - start) / 1100);
+              el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+              if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            countObserver.disconnect();
+          },
+          { threshold: 0.5 }
+        );
+        countObserver.observe(el);
+      });
+    }
+
     setupFilters(null);
     setupMagnetic(null);
     return;

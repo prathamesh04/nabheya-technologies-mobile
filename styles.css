@@ -1130,6 +1130,39 @@ h3 {
   transform: none;
 }
 
+/* Mobile-safe animation layer — enabled by JS only when it can complete */
+html.js-mobile-anim .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+html.js-mobile-anim .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@keyframes mobileRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mobileTitle {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+html.js-mobile-anim .hero-anim,
+html.js-mobile-anim .visual-card-main,
+html.js-mobile-anim .visual-card-float {
+  animation: mobileRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.js-mobile-anim .title-line > span {
+  animation: mobileTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.js-mobile-anim .eyebrow.hero-anim { animation-delay: 0.05s; }
+html.js-mobile-anim .title-line:nth-child(2) > span { animation-delay: 0.18s; }
+html.js-mobile-anim .hero-lead.hero-anim { animation-delay: 0.35s; }
+html.js-mobile-anim .hero-actions.hero-anim { animation-delay: 0.5s; }
+html.js-mobile-anim .hero-stats.hero-anim { animation-delay: 0.65s; }
+html.js-mobile-anim .visual-card-main { animation-delay: 0.4s; }
+html.js-mobile-anim .visual-card-float { animation-delay: 0.75s; }
+
 /* Responsive */
 @media (max-width: 980px) {
   .hero-inner,
@@ -1274,10 +1307,19 @@ h3 {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .reveal,
+  html.js-mobile-anim .reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  html.js-mobile-anim .hero-anim,
+  html.js-mobile-anim .title-line > span,
+  html.js-mobile-anim .visual-card-main,
+  html.js-mobile-anim .visual-card-float {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
   .btn:hover,
   .cards .card:hover,
